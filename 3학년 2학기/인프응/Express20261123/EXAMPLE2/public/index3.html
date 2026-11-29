@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>다국어 인사말 서비스</title>
+
+  <style>
+    body {
+      max-width: 640px;
+      margin: 60px auto;
+      padding: 0 20px;
+      font-family: sans-serif;
+      line-height: 1.6;
+    }
+
+    input, select, button {
+      padding: 8px;
+      margin: 4px 0;
+      font-size: 16px;
+    }
+
+    #message {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    #time, #count {
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>다국어 인사말 서비스</h1>
+
+  <form id="helloForm">
+    <p>
+      <label for="name">이름:</label>
+      <input
+        id="name"
+        type="text"
+        placeholder="1~20자 입력" >
+    </p>
+
+    <p>
+      <label for="language">언어:</label>
+      <select id="language">
+        <option value="ko">한국어</option>
+        <option value="en">영어</option>
+        <option value="ja">일본어</option>
+      </select>
+    </p>
+
+    <button type="submit">인사하기</button> </form>
+
+  <p id="message"></p>
+  <p id="time"></p>
+  <p id="count">처리 횟수: -</p>
+
+  <button id="countButton" type="button">
+    처리 횟수 조회  </button>
+
+  <p>
+    <a href="/report">서버 현황 보기 — EJS 렌더링</a>
+  </p>
+
+  <script>
+    const form = document.getElementById('helloForm');
+    const messageElement = document.getElementById('message');
+    const timeElement = document.getElementById('time');
+    const countElement = document.getElementById('count');
+    const countButton = document.getElementById('countButton');
+
+    // POST: 인사말 요청
+    form.addEventListener('submit', async (event) => {
+      // 폼 제출로 인한 페이지 새로고침 방지
+      event.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const language = document.getElementById('language').value;
+
+      messageElement.textContent = '요청 중...';
+      timeElement.textContent = '';
+
+      try {
+        const response = await fetch('/api/hello', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: name,
+            language: language
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          messageElement.textContent = '오류: ' + data.message;
+          return;
+        }
+
+        messageElement.textContent = data.message;
+
+        const localTime =
+          new Date(data.time).toLocaleString('ko-KR');
+
+        timeElement.textContent = '처리 시각: ' + localTime;
+        countElement.textContent = '처리 횟수: ' + data.count;
+      } catch (error) {
+        messageElement.textContent = '요청을 처리할 수 없습니다.';
+        console.error(error);
+      }
+    });
+
+    // GET: 처리 횟수 조회
+    countButton.addEventListener('click', async () => {
+      try {
+        const response = await fetch('/api/count');
+
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+
+        const data = await response.json();
+
+        countElement.textContent = '처리 횟수: ' + data.count;
+      } catch (error) {
+        countElement.textContent =
+          '처리 횟수를 조회할 수 없습니다.';
+
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+</head>
+<body>
+  <h1><%= title %></h1>
+
+  <ul>
+    <% foods.forEach(food => { %>
+      <li>
+        <%= food.name %>
+        —
+        <%= food.price.toLocaleString('ko-KR') %>원
+      </li>
+    <% }); %>
+  </ul>
+
+  <a href="/index4.html">처음으로</a>
+</body>
+</html>

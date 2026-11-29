@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>인사말 서비스</title>
+</head>
+<body>
+  <h1>인사말 서비스</h1>
+
+  <form id="helloForm">
+    <label for="name">이름:</label>
+    <input id="name" type="text" placeholder="이름 입력">
+    <button type="submit">인사하기</button>
+  </form>
+
+  <p id="result"></p>
+
+  <script>
+    const form = document.getElementById('helloForm');
+    const result = document.getElementById('result');
+
+    form.addEventListener('submit', async (event) => {
+      // 폼 제출에 의한 페이지 새로고침 방지
+      event.preventDefault();
+
+      const name = document.getElementById('name').value;
+      result.textContent = '요청 중...';
+
+      try {
+        const response = await fetch('/api/hello', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name: name })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          result.textContent = '오류: ' + data.message;
+          return;
+        }
+
+        result.textContent = data.message;
+      } catch (error) {
+        result.textContent = '서버에 연결할 수 없습니다.';
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>

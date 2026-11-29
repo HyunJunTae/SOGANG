@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>다국어 인사말 서비스</title>
+</head>
+<body>
+  <h1>다국어 인사말 서비스</h1>
+
+  <form id="helloForm">
+    <label for="name">이름:</label>
+    <input id="name" type="text" placeholder="1~20자 입력">
+
+    <label for="language">언어:</label>
+    <select id="language">
+      <option value="ko">한국어</option>
+      <option value="en">영어</option>
+      <option value="ja">일본어</option>
+    </select>
+
+    <button type="submit">인사하기</button>
+  </form>
+
+  <p id="message"></p>
+  <p id="time"></p>
+  <p id="count">처리 횟수: -</p>
+
+  <button id="countButton" type="button">
+    처리 횟수 조회
+  </button>
+
+  <script>
+    const form = document.getElementById('helloForm');
+    const messageElement = document.getElementById('message');
+    const timeElement = document.getElementById('time');
+    const countElement = document.getElementById('count');
+
+    // POST: 인사말 요청
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const language = document.getElementById('language').value;
+
+      messageElement.textContent = '요청 중...';
+      timeElement.textContent = '';
+
+      try {
+        const response = await fetch('/api/hello', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: name,
+            language: language
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          messageElement.textContent = '오류: ' + data.message;
+          return;
+        }
+
+        messageElement.textContent = data.message;
+
+        // 서버의 UTC 시각을 사용자 기기의 현지 시각으로 표시
+        const localTime = new Date(data.time).toLocaleString('ko-KR');
+
+        timeElement.textContent = '처리 시각: ' + localTime;
+        countElement.textContent = '처리 횟수: ' + data.count;
+      } catch (error) {
+        messageElement.textContent = '요청을 처리할 수 없습니다.';
+        console.error(error);
+      }
+    });
+
+    // GET: 처리 횟수 조회
+    document.getElementById('countButton')
+      .addEventListener('click', async () => {
+        try {
+          const response = await fetch('/api/count');
+
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+          }
+
+          const data = await response.json();
+
+          countElement.textContent = '처리 횟수: ' + data.count;
+        } catch (error) {
+          countElement.textContent = '처리 횟수를 조회할 수 없습니다.';
+          console.error(error);
+        }
+      });
+  </script>
+</body>
+</html>

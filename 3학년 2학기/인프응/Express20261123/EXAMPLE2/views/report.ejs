@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>서버 현황</title>
+
+  <style>
+    body {
+      max-width: 640px;
+      margin: 60px auto;
+      padding: 0 20px;
+      font-family: sans-serif;
+      line-height: 1.6;
+    }
+
+    .summary {
+      padding: 20px;
+      background: #f0f5ff;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>서버 현황</h1>
+
+  <div class="summary">
+    <!-- 변수 출력 -->
+    <p>처리 횟수: <strong><%= count %>회</strong></p>
+    <p>페이지 생성 시각: <%= generatedAt %></p>
+  </div>
+
+  <!-- 조건문 -->
+  <% if (count === 0) { %>
+    <p>아직 처리한 요청이 없습니다.</p>
+  <% } else { %>
+    <p>인사말 요청을 정상적으로 처리하고 있습니다.</p>
+  <% } %>
+
+  <h2>지원 언어</h2>
+
+  <!-- 반복문 -->
+  <ul>
+    <% languages.forEach(language => { %>
+      <li><%= language %></li>
+    <% }); %>
+  </ul>
+
+  <p>
+    이 페이지는 요청 시점의 정보를 표시합니다.
+    최신 정보를 보려면 새로고침하세요.
+  </p>
+
+  <a href="/index3.html">인사말 서비스로 돌아가기</a>
+</body>
+</html>

@@ -34,7 +34,7 @@ string Gifts(const string& d, int n, int m) {
 
     // 그래프 만들기
     while(!q.empty()) {
-        int here = q.front();
+        int here = q.front(); // 나머지
         q.pop();
 
         for (char c : digits) {
