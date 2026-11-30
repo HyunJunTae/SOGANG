@@ -1,8 +1,14 @@
-var express = require('express'); // 추가
-var pizzaRouter = require('./routes/pizza');
+const express = require('express');
+const path = require('path');
+const pizzaRouter = require('./routes/pizza');
+const registerRouter = require('./routes/register');
 
-var app = express(); // 추가
+const app = express();
+
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'jade');
 
 app.use('/pizza', pizzaRouter);
+app.use('/Register', registerRouter);
 
-module.exports = app; // 추가
+module.exports = app;

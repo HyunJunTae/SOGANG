@@ -37,7 +37,7 @@
 #include "filesys/filesys.h"
 #include "filesys/fsutil.h"
 #endif
-// ch3 구현 - 가상 메모리(프레임 테이블 및 스왑 테이블) 헤더 포함
+// ch3 구현 - 가상 메모리 헤더 포함
 #ifdef VM
 #include "vm/frame.h"
 #include "vm/swap.h"

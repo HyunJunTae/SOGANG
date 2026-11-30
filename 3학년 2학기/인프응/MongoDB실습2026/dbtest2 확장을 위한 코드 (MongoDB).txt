@@ -1,0 +1,113 @@
+--- app.js ---
+var dbtestRouter2 = require('./routes/dbtest2') ;
+app.use('/dbtest2', dbtestRouter2) ;
+
+
+--- routes/dbtest2.js ---
+var express = require('express');
+var mongoose = require("mongoose");
+const path = require('path');
+
+var router = express.Router();
+
+const MONGO_URL = 'mongodb://localhost:27017';
+/* const MONGO_URL = 'mongodb+srv://jhnangDB:jhnangDBPasswd@cluster0.vqqwdmt.mongodb.net/?appName=Cluster0' ; */
+const MONGO_DB_NAME = "Users";
+
+var student_schema = new mongoose.Schema({  
+  "name" : String,
+  "id" : String,
+  "password" : String,
+  "email" : String,
+  "address" : String,
+  "phone" : String,
+  "schoolname" : String,
+  "major" : String,
+  "interests" : String
+}, {collection: 'student'});
+
+
+/* GET users listing. */
+router.get('/', function(req, res, next) {
+  console.log('dbtest2');
+  res.sendFile(path.join(__dirname, "mongodbtest2.html"));
+});
+
+router.get('/dbinsert', function(req, res, next) {
+
+    mongoose
+        .connect(MONGO_URL, {dbName:MONGO_DB_NAME})
+        .then(() => console.log('Successfully connected to mongodb'))
+         .catch(e => console.error(e));
+  
+
+    var stds=mongoose.model("student", student_schema); 
+  
+  
+    m = {
+        "name": req.query.name, 
+        "id": req.query.id, 
+        "password": req.query.password, 
+        "email": req.query.email, 
+        "address": req.query.address, 
+        "phone": req.query.phone, 
+        "schoolname": req.query.schoolname, 
+        "major": req.query.major, 
+        "interests": req.query.inerests
+    } ;
+    stds.create (m) ;
+    console.log(m); 
+    res.send(m) ;
+
+/*   console.log('dbtest2 Insert'); */
+});
+
+router.get('/dbsearch', function(req, res, next) {
+  
+    mongoose
+    .connect(MONGO_URL, {dbName:MONGO_DB_NAME})
+    .then(() => console.log('Successfully connected to mongodb'))
+    .catch(e => console.error(e));
+  
+
+    var stds=mongoose.model("student", student_schema); 
+  
+  stds.find({"name": req.query.name}).then(m => {console.log(m); res.send(m) ; });
+
+});
+
+module.exports = router;
+
+--- routes/mongodbtest2.html --
+<html>
+<head>
+<title>MongoDB Document Inser and Search 실습 </title>
+</head>
+
+
+<body>
+<center><font size=4 face="arial"><b>MongoDB Document Insert </b></font></center>
+<HR>
+<FORM METHOD="GET" ACTION="/dbtest2/dbinsert">
+Type Name : <INPUT TYPE="TEXT" NAME="name"> </br>
+Type ID : <INPUT TYPE="TEXT" NAME="id"> </br>
+Type Password : <INPUT TYPE="TEXT" NAME="password"> </br>
+Type Email : <INPUT TYPE="TEXT" NAME="email"> </br>
+Type Address : <INPUT TYPE="TEXT" NAME="address"> </br>
+Type Phone : <INPUT TYPE="TEXT" NAME="phone"> </br>
+Type SchoolName : <INPUT TYPE="TEXT" NAME="schoolname"> </br>
+Type Major : <INPUT TYPE="TEXT" NAME="major"> </br>
+Type Interest : <INPUT TYPE="TEXT" NAME="interest"> </br>
+<INPUT TYPE="SUBMIT" VALUE="Insert"> </br>
+</FORM>
+
+<HR> </br> </br> </br>
+<center><font size=4 face="arial"><b>MongoDB Document Search </b></font></center>
+<HR>
+<FORM METHOD="GET" ACTION="/dbtest2/dbsearch">
+Type Name : <INPUT TYPE="TEXT" NAME="name"> </br>
+<INPUT TYPE="SUBMIT" VALUE="Search"> </br>
+</FORM>
+
+</body>
+</html>

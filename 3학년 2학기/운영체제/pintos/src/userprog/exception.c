@@ -5,7 +5,7 @@
 #include "threads/interrupt.h"
 #include "threads/thread.h"
 #include "userprog/syscall.h"
-// ch3 구현 - 가상 메모리 폴트 처리 및 스택 확장을 위한 헤더 포함
+
 #include "threads/vaddr.h"
 #include "userprog/process.h"
 #include "vm/page.h"
@@ -154,7 +154,7 @@ page_fault (struct intr_frame *f)
   write = (f->error_code & PF_W) != 0;
   user = (f->error_code & PF_U) != 0;
 
-  // ch3 구현 - Page Fault 핸들러 구현 (권한 위반 및 커널 주소 접근 시 즉시 종료, 유효한 참조 또는 스택 확장 시 복구)
+  // ch3 구현 - Page Fault 핸들러 구현
   if (fault_addr == NULL || !is_user_vaddr (fault_addr) || !not_present)
     {
       exit (-1);

@@ -8,7 +8,7 @@
 #include "userprog/pagedir.h"
 #include "vm/page.h"
 #include "vm/swap.h"
-// ch3 구현 - MMAP 페이지 교체 시 파일 기록(write-back)을 위한 헤더 포함
+// ch3 구현 - MMAP 페이지 교체 시 파일 기록을 위한 헤더 포함
 #include "filesys/file.h"
 #include "userprog/syscall.h"
 
@@ -47,7 +47,7 @@ advance_clock_hand (void)
   return clock_hand_ptr;
 }
 
-// ch3 구현 - User Pool에서 물리 프레임 할당 (부족 시 Second Chance 알고리즘으로 기존 프레임 교체)
+// ch3 구현 - User Pool에서 물리 프레임 할당 및 부족 시 기존 프레임 교체
 struct frame_slot *
 allocate_user_frame (enum palloc_flags flags)
 {
@@ -83,7 +83,7 @@ allocate_user_frame (enum palloc_flags flags)
   return f_slot;
 }
 
-// ch3 구현 - 커널 가상 주소(kernel_vaddr)에 해당하는 물리 프레임을 검색하여 해제
+// ch3 구현 - 커널 가상 주소에 해당하는 물리 프레임을 검색하여 해제
 void
 release_user_frame (void *kernel_vaddr)
 {
@@ -108,7 +108,7 @@ release_user_frame (void *kernel_vaddr)
     lock_release (&vm_global_lock);
 }
 
-// ch3 구현 - 프레임 리스트에서 슬롯을 제거하고 하드웨어 매핑 및 물리 페이지 반환 (락 보유 상태에서 호출)
+// ch3 구현 - 프레임 리스트에서 슬롯을 제거하고 하드웨어 매핑 및 물리 페이지 반환
 void
 __release_user_frame (struct frame_slot *f_slot)
 {
@@ -131,7 +131,7 @@ __release_user_frame (struct frame_slot *f_slot)
   free (f_slot);
 }
 
-// ch3 구현 - Pseudo-LRU (Second Chance / Clock) 페이지 교체 알고리즘을 통해 희생 프레임을 스왑 아웃하고 새 페이지 할당
+// ch3 구현 - Clock 페이지 교체 알고리즘을 통해 희생 프레임을 스왑 아웃하고 새 페이지 할당
 static void *
 evict_and_alloc_frame (enum palloc_flags flags)
 {
@@ -147,21 +147,21 @@ evict_and_alloc_frame (enum palloc_flags flags)
       struct frame_slot *victim = list_entry (cand_elem, struct frame_slot, clock_elem);
       scanned++;
 
-      // 커널 I/O 중이거나 아직 연결/로딩 중인 프레임은 교체 대상에서 제외
+      // 커널 I/O 중이거나 아직 로딩 중인 프레임은 교체 대상에서 제외
       if (victim->spte == NULL || victim->spte->is_pinned || !victim->spte->in_memory)
         continue;
 
       struct thread *owner = victim->owner_thread;
       void *uaddr = victim->spte->user_vaddr;
 
-      // Accessed 비트가 1이면 0으로 내리고 한 번의 기회(Second Chance) 부여
+      // Accessed 비트가 1이면 0으로 내리고 다음 프레임으로 이동
       if (pagedir_is_accessed (owner->pagedir, uaddr))
         {
           pagedir_set_accessed (owner->pagedir, uaddr, false);
           continue;
         }
 
-      // Victim 선정 완료: 스왑 아웃 도중 소유자 스레드가 해당 페이지에 계속 쓰는 것을 방지하기 위해 먼저 PTE 매핑을 해제!
+      // Victim 선정 완료 후 소유자 스레드가 해당 페이지에 계속 쓰는 것을 방지하기 위해 먼저 PTE 매핑을 해제
       bool is_dirty = pagedir_is_dirty (owner->pagedir, uaddr);
       pagedir_clear_page (owner->pagedir, uaddr);
       victim->spte->in_memory = false;
@@ -194,7 +194,7 @@ evict_and_alloc_frame (enum palloc_flags flags)
   return NULL;
 }
 
-// ch3 구현 - 시스템 콜 I/O 버퍼에 포함된 가상 페이지들이 도중에 스왑 아웃되지 않도록 고정(Pin)
+// ch3 구현 - 시스템 콜 I/O 버퍼에 포함된 가상 페이지들이 도중에 스왑 아웃되지 않도록 고정
 void
 pin_user_buffer (const void *buffer, unsigned size)
 {
@@ -217,7 +217,7 @@ pin_user_buffer (const void *buffer, unsigned size)
     }
 }
 
-// ch3 구현 - 시스템 콜 I/O 완료 후 버퍼 페이지들의 고정(Pin) 해제
+// ch3 구현 - 시스템 콜 I/O 완료 후 버퍼 페이지들의 고정 해제
 void
 unpin_user_buffer (const void *buffer, unsigned size)
 {

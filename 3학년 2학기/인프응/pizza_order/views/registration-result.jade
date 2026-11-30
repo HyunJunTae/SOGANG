@@ -1,0 +1,12 @@
+doctype html
+html(lang='ko')
+  head
+    meta(charset='utf-8')
+    title 학생 등록 결과
+  body
+    h1 학생 등록 결과
+    dl
+      each value, label in student
+        dt= label
+        dd= value
+    a(href='/pizza') 등록 폼으로 돌아가기

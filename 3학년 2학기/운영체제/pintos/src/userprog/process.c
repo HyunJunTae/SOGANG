@@ -19,7 +19,7 @@
 #include "threads/vaddr.h"
 #include "threads/malloc.h"
 #include "userprog/syscall.h"
-// ch3 구현 - 가상 메모리(보조 페이지 테이블, 프레임, 스왑) 헤더 포함
+
 #include "vm/page.h"
 #include "vm/frame.h"
 #include "vm/swap.h"
@@ -91,7 +91,7 @@ start_process (void *file_name_)
   if_.gs = if_.fs = if_.es = if_.ds = if_.ss = SEL_UDSEG;
   if_.cs = SEL_UCSEG;
   if_.eflags = FLAG_IF | FLAG_MBS;
-  // ch3 구현 - 유저 프로세스 실행 전 스레드별 보조 페이지 테이블(SPT) 초기화
+  // ch3 구현 - 유저 프로세스 실행 전 스레드별 보조 페이지 테이블 초기화
   spt_init (&thread_current ()->spt_table);
   success = load (file_name, &if_.eip, &if_.esp);
 
@@ -215,7 +215,7 @@ process_exit (void)
 
   /* Destroy the current process's page directory and switch back
      to the kernel-only page directory. */
-  // ch3 구현 - 프로세스 종료 시 매핑된 모든 mmap 파일을 언매핑(dirty 반영)하고 보조 페이지 테이블(SPT) 자원 해제
+  // ch3 구현 - 프로세스 종료 시 매핑된 모든 mmap 파일을 언매핑하고 보조 페이지 테이블 자원 해제
   munmap (-1);
   spt_destroy (&cur->spt_table);
 
@@ -441,7 +441,7 @@ load (const char *file_name, void (**eip) (void), void **esp)
 
   
   
-  // ch3 구현 - setup_stack() 내부 프레임 할당 시 filesys_lock과 vm_global_lock 간 교착 상태(Deadlock) 방지를 위해 락 일시 해제
+  // ch3 구현 - setup_stack 내부 프레임 할당 시 filesys_lock과 vm_global_lock 간 데드락 방지를 위해 락 일시 해제
   lock_release (&filesys_lock);
 
   /* Set up stack. */
@@ -458,7 +458,7 @@ load (const char *file_name, void (**eip) (void), void **esp)
   // ★ 여기를 수정해야한다! -> 여기서 유저 스택에 echo, x 하나씩 넣어줘야함.
   // 인자들을 유저 스택에 넣어주기.
   argument_stack (argv, argc, esp);
-  // ch3 구현 - 인자 스택 세팅이 완료되었으므로 최초 스택 페이지의 Pin 고정 해제
+  // ch3 구현 - 인자 스택 세팅이 완료되었으므로 최초 스택 페이지의 핀 고정 해제
   unpin_user_buffer (((uint8_t *) PHYS_BASE) - PGSIZE, PGSIZE);
 
   // 디버깅용: 스택 메모리 덤프 출력 (과제 완료 후 주석 처리 가능)
@@ -618,7 +618,7 @@ load_segment (struct file *file, off_t ofs, uint8_t *upage,
       size_t page_read_bytes = read_bytes < PGSIZE ? read_bytes : PGSIZE;
       size_t page_zero_bytes = PGSIZE - page_read_bytes;
 
-      // ch3 구현 - 즉시 물리 프레임을 할당하는 대신 보조 페이지 테이블(SPT) 엔트리를 생성하여 지연 로딩(Lazy Loading) 설정
+      // ch3 구현 - 즉시 물리 프레임을 할당하는 대신 보조 페이지 테이블 엔트리를 생성하여 지연 로딩 설정
       struct spt_entry *spte = malloc (sizeof (struct spt_entry));
       if (spte == NULL)
         return false;
@@ -656,7 +656,7 @@ setup_stack (void **esp)
 {
   bool success = false;
 
-  // ch3 구현 - 최초 유저 스택 페이지(PHYS_BASE - PGSIZE)를 프레임 할당기로 할당하고 SPT에 등록 (초기 인자 세팅 중 Eviction 방지를 위해 Pinned 처리)
+  // ch3 구현 - 최초 유저 스택 페이지를 프레임 할당기로 할당하고 보조 페이지 테이블에 등록
   bool held = lock_held_by_current_thread (&vm_global_lock);
   if (!held)
     lock_acquire (&vm_global_lock);
@@ -726,14 +726,14 @@ install_page (void *upage, void *kpage, bool writable)
           && pagedir_set_page (t->pagedir, upage, kpage, writable));
 }
 
-// ch3 구현 - 외부 모듈(vm/page.c 등)에서 하드웨어 페이지 테이블 매핑을 수행할 수 있도록 래퍼 함수 제공
+// ch3 구현 - 외부 모듈에서 하드웨어 페이지 테이블 매핑을 수행할 수 있도록 래퍼 함수 제공
 bool
 install_user_page (void *upage, void *kpage, bool writable)
 {
   return install_page (upage, kpage, writable);
 }
 
-// ch3 구현 - Page Fault 발생 주소가 유효한 스택 확장(Stack Growth) 영역인지 판단 (esp - 32 이상 및 최대 8MB 이내)
+// ch3 구현 - Page Fault 발생 주소가 유효한 스택 확장 영역인지 판단
 bool
 verify_stack_growth (const void *fault_addr, void *esp)
 {
@@ -749,7 +749,7 @@ verify_stack_growth (const void *fault_addr, void *esp)
   return true;
 }
 
-// ch3 구현 - 스택 확장 시 새로운 스택 페이지(4KB)를 할당하고 보조 페이지 테이블 및 하드웨어 페이지 테이블에 매핑
+// ch3 구현 - 스택 확장 시 새로운 스택 페이지를 할당하고 보조 페이지 테이블 및 하드웨어 페이지 테이블에 매핑
 bool
 expand_user_stack (void *fault_addr)
 {

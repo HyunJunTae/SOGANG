@@ -10,7 +10,7 @@
 #include "threads/thread.h"
 #include "threads/vaddr.h"
 #include "userprog/pagedir.h"
-// ch3 구현 - 가상 메모리(보조 페이지 테이블, 프레임 고정, 스택 확장, 메모리 할당) 연동을 위한 헤더 포함
+
 #include "threads/malloc.h"
 #include "userprog/process.h"
 #include "vm/page.h"
@@ -22,7 +22,7 @@ void halt (void);
 // synchronization 여기 구현 - 전역 락 실제 선언 (메모리 할당)
 struct lock filesys_lock;
 
-// ch3 구현 - 가상 주소가 유효한지 검사하고(SPT 조회 및 스택 확장 포함), 필요한 경우 메모리에 즉시 로드하는 함수
+// ch3 구현 - 가상 주소가 유효한지 검사하고 필요한 경우 메모리에 즉시 로드하는 함수
 struct spt_entry *
 validate_and_load_addr (const void *addr, void *esp)
 {
@@ -78,7 +78,7 @@ check_valid_buffer (void *buffer, unsigned size)
     }
 }
 
-// ch3 구현 - read() 시스템 콜과 같이 버퍼에 데이터를 써야 하는 경우 쓰기 권한(is_writable)까지 함께 검증하는 함수
+// ch3 구현 - read 시스템 콜과 같이 버퍼에 데이터를 써야 하는 경우 쓰기 권한까지 함께 검증하는 함수
 static void
 check_writable_buffer (void *buffer, unsigned size)
 {
@@ -243,7 +243,7 @@ close (int fd)
 int
 read (int fd, void *buffer, unsigned size)
 {
-  // ch3 구현 - read 버퍼는 데이터가 기록되므로 쓰기 가능 여부(is_writable)까지 포함하여 검증
+  // ch3 구현 - read 버퍼는 데이터가 기록되므로 쓰기 가능 여부까지 포함하여 검증
   check_writable_buffer (buffer, size); // [Issue 3 해결] 버퍼 전체 페이지 검증으로 변경
 
   if (size == 0)
@@ -255,7 +255,7 @@ read (int fd, void *buffer, unsigned size)
   // STDIN(키보드 입력) 처리
   if (fd == 0)
     {
-      // ch3 구현 - 키보드 입력 도중 버퍼 프레임이 교체되지 않도록 고정(Pin)
+      // ch3 구현 - 키보드 입력 도중 버퍼 프레임이 교체되지 않도록 고정
       pin_user_buffer (buffer, size);
       uint8_t *buf = (uint8_t *) buffer;
       unsigned i;
@@ -275,7 +275,7 @@ read (int fd, void *buffer, unsigned size)
   if (cur->fd_table[fd] == NULL)
     return -1;
 
-  // ch3 구현 - 파일 읽기 I/O 도중 대상 유저 버퍼 프레임이 스왑 아웃되지 않도록 고정(Pin) 후 완료 시 해제
+  // ch3 구현 - 파일 읽기 I/O 도중 대상 유저 버퍼 프레임이 스왑 아웃되지 않도록 고정 후 완료 시 해제
   pin_user_buffer (buffer, size);
 
   // synchronization 여기 구현 - 임계 구역 락 획득
@@ -303,7 +303,7 @@ write (int fd, const void *buffer, unsigned size)
   // STDOUT(화면 콘솔 출력) 처리
   if (fd == 1)
     {
-      // ch3 구현 - 콘솔 출력 도중 버퍼 프레임이 교체되지 않도록 고정(Pin)
+      // ch3 구현 - 콘솔 출력 도중 버퍼 프레임이 교체되지 않도록 고정
       pin_user_buffer (buffer, size);
       putbuf (buffer, size);
       unpin_user_buffer (buffer, size);
@@ -318,7 +318,7 @@ write (int fd, const void *buffer, unsigned size)
   if (cur->fd_table[fd] == NULL)
     return -1;
 
-  // ch3 구현 - 파일 쓰기 I/O 도중 유저 버퍼 프레임이 스왑 아웃되지 않도록 고정(Pin) 후 완료 시 해제
+  // ch3 구현 - 파일 쓰기 I/O 도중 유저 버퍼 프레임이 스왑 아웃되지 않도록 고정 후 완료 시 해제
   pin_user_buffer (buffer, size);
 
   // synchronization 여기 구현 - 임계 구역 락 획득
@@ -428,7 +428,7 @@ max_of_four_int (int a, int b, int c, int d)
   return max1 > max2 ? max1 : max2;
 }
 
-// ch3 구현 - 파일을 가상 주소 공간(addr)에 지연 매핑하는 mmap 시스템 콜
+// ch3 구현 - 파일을 가상 주소 공간에 지연 매핑하는 mmap 시스템 콜
 int
 mmap (int fd, void *addr)
 {
@@ -523,7 +523,7 @@ mmap (int fd, void *addr)
   return m_desc->map_id;
 }
 
-// ch3 구현 - 메모리 매핑을 해제하고 변경된(Dirty) 페이지를 원본 파일에 반영하는 munmap 시스템 콜
+// ch3 구현 - 메모리 매핑을 해제하고 변경된 페이지를 원본 파일에 반영하는 munmap 시스템 콜
 void
 munmap (int mapid)
 {
@@ -587,7 +587,7 @@ syscall_init (void)
 static void
 syscall_handler (struct intr_frame *f) 
 {
-  // ch3 구현 - 커널 모드(시스템 콜) 도중 발생하는 Page Fault에서 스택 확장을 판단할 수 있도록 유저 esp 저장
+  // ch3 구현 - 커널 모드 도중 발생하는 page fault에서 스택 확장을 판단할 수 있도록 유저 esp 저장
   thread_current ()->saved_user_esp = f->esp;
 
   // 1. 유저 스택 포인터(f->esp) 자체의 유효성 검사

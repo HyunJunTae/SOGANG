@@ -12,7 +12,7 @@
 #include "vm/frame.h"
 #include "vm/swap.h"
 
-// ch3 구현 - 보조 페이지 해시 테이블의 해시값 계산 함수 (가상 페이지 주소 기반)
+// ch3 구현 - 보조 페이지 해시 테이블의 해시값 계산 함수
 static unsigned
 spt_hash_compute (const struct hash_elem *elem, void *aux UNUSED)
 {
@@ -20,7 +20,7 @@ spt_hash_compute (const struct hash_elem *elem, void *aux UNUSED)
   return hash_int ((int) spte->user_vaddr);
 }
 
-// ch3 구현 - 보조 페이지 해시 테이블의 키(user_vaddr) 대소 비교 함수
+// ch3 구현 - 보조 페이지 해시 테이블의 키 대소 비교 함수
 static bool
 spt_addr_less (const struct hash_elem *elem_a,
                const struct hash_elem *elem_b,
@@ -31,7 +31,7 @@ spt_addr_less (const struct hash_elem *elem_a,
   return spte_a->user_vaddr < spte_b->user_vaddr;
 }
 
-// ch3 구현 - 전역 프레임/스왑/페이지폴트 동기화 락 참조
+// ch3 구현 - 전역 프레임 및 스왑 동기화 락 참조
 extern struct lock vm_global_lock;
 
 // ch3 구현 - 프로세스 종료 시 각 보조 페이지 엔트리가 점유한 물리 프레임 및 스왑 슬롯 해제
@@ -55,7 +55,7 @@ spt_entry_cleanup (struct hash_elem *elem, void *aux UNUSED)
   free (spte);
 }
 
-// ch3 구현 - 스레드별 보조 페이지 테이블(SPT) 초기화
+// ch3 구현 - 스레드별 보조 페이지 테이블 초기화
 void
 spt_init (struct hash *spt_table)
 {
@@ -75,7 +75,7 @@ spt_destroy (struct hash *spt_table)
   lock_release (&vm_global_lock);
 }
 
-// ch3 구현 - 가상 주소(vaddr)가 속한 페이지의 보조 페이지 엔트리 검색
+// ch3 구현 - 가상 주소가 속한 페이지의 보조 페이지 엔트리 검색
 struct spt_entry *
 spt_find_page (void *vaddr)
 {
@@ -134,7 +134,7 @@ spt_delete_page (struct hash *spt_table, struct spt_entry *spte)
   return true;
 }
 
-// ch3 구현 - 실행 파일(ELF)의 특정 오프셋에서 물리 프레임으로 페이지 데이터를 읽어오는 함수
+// ch3 구현 - 실행 파일의 특정 오프셋에서 물리 프레임으로 페이지 데이터를 읽어오는 함수
 bool
 load_segment_from_file (void *kframe_addr, struct spt_entry *spte)
 {

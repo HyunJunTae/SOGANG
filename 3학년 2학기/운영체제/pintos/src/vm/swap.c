@@ -5,7 +5,7 @@
 #include "threads/synch.h"
 #include "threads/vaddr.h"
 
-// ch3 구현 - 1개 페이지(4KB)당 디스크 섹터(512B) 개수 상수 (8개 섹터)
+// ch3 구현 - 1개 페이지당 디스크 섹터 개수 상수
 #define SECTORS_PER_PAGE (PGSIZE / BLOCK_SECTOR_SIZE)
 
 // ch3 구현 - 스왑 블록 장치 포인터, 슬롯 관리용 비트맵, 스왑 동기화 락
@@ -29,7 +29,7 @@ swap_table_init (void)
   swap_slot_map = bitmap_create (total_slots);
 }
 
-// ch3 구현 - 스왑 디스크의 특정 슬롯(slot_idx)에서 4KB 데이터를 읽어 물리 프레임(kframe_addr)에 복구
+// ch3 구현 - 스왑 디스크의 특정 슬롯에서 4KB 데이터를 읽어 물리 프레임에 복구
 void
 swap_read_page (size_t slot_idx, void *kframe_addr)
 {
@@ -52,7 +52,7 @@ swap_read_page (size_t slot_idx, void *kframe_addr)
   lock_release (&swap_io_lock);
 }
 
-// ch3 구현 - 빈 스왑 슬롯을 할당받아 물리 프레임(kframe_addr)의 4KB 데이터를 스왑 디스크에 저장
+// ch3 구현 - 빈 스왑 슬롯을 할당받아 물리 프레임의 4KB 데이터를 스왑 디스크에 저장
 size_t
 swap_write_page (void *kframe_addr)
 {
@@ -76,7 +76,7 @@ swap_write_page (void *kframe_addr)
   return free_slot;
 }
 
-// ch3 구현 - 프로세스 종료 시 스왑 디스크에 남아있던 슬롯 비트를 반환(초기화)
+// ch3 구현 - 프로세스 종료 시 스왑 디스크에 남아있던 슬롯 비트를 반환
 void
 swap_clear_slot (size_t slot_idx)
 {
