@@ -14,6 +14,16 @@ app.set('views', path.join(__dirname, 'views'));
 // 미들웨어 등록
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+/*
+app.use(express.json()) : 
+모든 요청이 거쳐 가긴 하는데, 실제로 일을 하는 건 JSON 본문이 담긴 요청이 올 때뿐이에요.
+
+express.json()은 요청이 올 때마다 이걸 확인해요.
+"이 요청에 본문이 있고, 헤더가 Content-Type: application/json이야?"
+• 예: 본문을 파싱해서 req.body에 넣고 next()
+• 아니요: 아무것도 안 하고 바로 next()로 통과
+
+*/
 
 // POST: 인사말 생성
 app.post('/api/hello', (req, res) => {
@@ -73,7 +83,7 @@ app.get('/api/count', (req, res) => {
 });
 
 // GET: EJS로 서버 현황 페이지 렌더링
-app.get('/report', (req, res) => {
+app.get('/report', (req, res) => {  // /report 주소로 뭔가 입력이 오면, 여기서 처리.
   res.render('report', {
     count: count,
     generatedAt: new Date().toLocaleString('ko-KR'),

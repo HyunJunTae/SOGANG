@@ -7,7 +7,8 @@ const app = express();
 let count = 0;
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+// app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), { index: 'index2.html' }));
 
 // 인사말 생성
 app.post('/api/hello', (req, res) => {
